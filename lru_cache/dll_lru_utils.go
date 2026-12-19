@@ -79,8 +79,13 @@ func (lr *LRU) addNodeToFront(node *Node) {
 
 }
 
+// better implementation is min heap
 func (lr *LRU) evictExpiredKeys() {
-
-
-
+	currentTime := time.Now()
+	for key := range lr.dataToNodeMap {
+		node := lr.dataToNodeMap[key]
+		if node.TTL != nil && currentTime.After(*node.TTL) {
+			delete(lr.dataToNodeMap, key)
+		}
+	}
 }

@@ -88,14 +88,13 @@ func (lr *LRU) evictExpiredKeys() {
 	for key := range lr.dataToNodeMap {
 		node := lr.dataToNodeMap[key]
 		if node.TTL != nil && currentTime.After(*node.TTL) {
-			lr.deleteExpiredKeys(node.Key)
+			lr.delete(node.Key)
 		}
 	}
 }
 
-// separate method to avoid dead lock over the shared key
-func (lr *LRU) deleteExpiredKeys(key int) (bool, error) {
-
+// private method to avoid deadlock when other methods call it with lock acquired
+func (lr *LRU) delete(key int) (bool, error) {
 	if node, exists := lr.dataToNodeMap[key]; !exists {
 		return false, errors.New("key not found")
 	} else {

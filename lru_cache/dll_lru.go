@@ -36,7 +36,7 @@ func (lr *LRU) Set(key, value int) (bool, error) {
 	}
 
 	if lr.currentSize == lr.maxSize {
-		_, err := lr.Delete(lr.tail.Key)
+		_, err := lr.delete(lr.tail.Key)
 
 		if err != nil {
 			return false, err
@@ -101,7 +101,7 @@ func (lr *LRU) SetWithTTL(key, value int, ttl int) (bool, error) {
 	}
 
 	if lr.currentSize == lr.maxSize {
-		_, err := lr.Delete(lr.tail.Key)
+		_, err := lr.delete(lr.tail.Key)
 
 		if err != nil {
 			return false, err

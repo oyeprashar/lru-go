@@ -6,14 +6,6 @@ import (
 	"time"
 )
 
-/*
-	- set
-		-> new node is added to the front
-
-	- get
-		-> the node is moved to the front
-*/
-
 type LRU struct {
 	maxSize       int
 	currentSize   int           // even without initialization this will default value of int, that is zero

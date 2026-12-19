@@ -1,6 +1,9 @@
 package lru_cache
 
-import "time"
+import (
+	"errors"
+	"time"
+)
 
 func (lr *LRU) updateValue(key, value int, ttl *time.Time) bool {
 
@@ -85,7 +88,23 @@ func (lr *LRU) evictExpiredKeys() {
 	for key := range lr.dataToNodeMap {
 		node := lr.dataToNodeMap[key]
 		if node.TTL != nil && currentTime.After(*node.TTL) {
-			lr.Delete(node.Key)
+			lr.deleteExpiredKeys(node.Key)
 		}
+	}
+}
+
+// separate method to avoid dead lock over the shared key
+func (lr *LRU) deleteExpiredKeys(key int) (bool, error) {
+
+	lr.mutex.Lock()
+	defer lr.mutex.Unlock()
+
+	if node, exists := lr.dataToNodeMap[key]; !exists {
+		return false, errors.New("key not found")
+	} else {
+		lr.removeNodeFromDLL(node)
+		delete(lr.dataToNodeMap, key)
+		lr.currentSize--
+		return true, nil
 	}
 }

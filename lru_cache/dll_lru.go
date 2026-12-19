@@ -6,6 +6,8 @@ import (
 	"time"
 )
 
+// Without the TTL all Set, Get, and Delete are O(1) due to DLL
+
 type LRU struct {
 	maxSize       int
 	currentSize   int           // even without initialization this will default value of int, that is zero

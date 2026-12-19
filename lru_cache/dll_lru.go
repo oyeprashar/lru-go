@@ -2,6 +2,7 @@ package lru_cache
 
 import (
 	"errors"
+	"sync"
 	"time"
 )
 
@@ -19,16 +20,21 @@ type LRU struct {
 	head          *Node         // will be nil during the first initialization
 	tail          *Node         // will be nil during the first initialization
 	dataToNodeMap map[int]*Node // we need to use make to allocate memory else will panic on adding k,v
+	mutex         sync.Mutex
 }
 
 func NewLruCache(maxSize int) *LRU {
 	return &LRU{
 		maxSize:       maxSize,
 		dataToNodeMap: make(map[int]*Node, maxSize),
+		mutex:         sync.Mutex{},
 	}
 }
 
 func (lr *LRU) Set(key, value int) (bool, error) {
+
+	lr.mutex.Lock()
+	defer lr.mutex.Unlock()
 
 	lr.evictExpiredKeys()
 
@@ -55,6 +61,9 @@ func (lr *LRU) Set(key, value int) (bool, error) {
 }
 func (lr *LRU) Get(key int) (int, error) {
 
+	lr.mutex.Lock()
+	defer lr.mutex.Unlock()
+
 	lr.evictExpiredKeys()
 
 	if node, exists := lr.dataToNodeMap[key]; !exists {
@@ -73,7 +82,8 @@ func (lr *LRU) Get(key int) (int, error) {
 
 func (lr *LRU) Delete(key int) (bool, error) {
 
-	lr.evictExpiredKeys()
+	lr.mutex.Lock()
+	defer lr.mutex.Unlock()
 
 	if node, exists := lr.dataToNodeMap[key]; !exists {
 		return false, errors.New("key not found")
@@ -86,6 +96,9 @@ func (lr *LRU) Delete(key int) (bool, error) {
 }
 
 func (lr *LRU) SetWithTTL(key, value int, ttl int) (bool, error) {
+
+	lr.mutex.Lock()
+	defer lr.mutex.Unlock()
 
 	lr.evictExpiredKeys()
 

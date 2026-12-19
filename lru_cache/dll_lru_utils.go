@@ -85,7 +85,7 @@ func (lr *LRU) evictExpiredKeys() {
 	for key := range lr.dataToNodeMap {
 		node := lr.dataToNodeMap[key]
 		if node.TTL != nil && currentTime.After(*node.TTL) {
-			delete(lr.dataToNodeMap, key)
+			lr.Delete(node.Key)
 		}
 	}
 }

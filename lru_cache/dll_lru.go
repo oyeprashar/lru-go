@@ -2,6 +2,7 @@ package lru_cache
 
 import (
 	"errors"
+	"time"
 )
 
 /*
@@ -29,14 +30,14 @@ func NewLruCache(maxSize int) *LRU {
 
 func (lr *LRU) Set(key, value int) (bool, error) {
 
+	lr.evictExpiredKeys()
+
 	// step 1: if key already exists we will trigger the update flow
 	if _, ok := lr.dataToNodeMap[key]; ok {
-		return lr.updateValue(key, value), nil
+		return lr.updateValue(key, value, nil), nil
 	}
 
 	if lr.currentSize == lr.maxSize {
-
-		// data is not the key
 		_, err := lr.Delete(lr.tail.Key)
 
 		if err != nil {
@@ -54,6 +55,8 @@ func (lr *LRU) Set(key, value int) (bool, error) {
 }
 func (lr *LRU) Get(key int) (int, error) {
 
+	lr.evictExpiredKeys()
+
 	if node, exists := lr.dataToNodeMap[key]; !exists {
 		return -1, errors.New("key not found")
 	} else {
@@ -70,6 +73,8 @@ func (lr *LRU) Get(key int) (int, error) {
 
 func (lr *LRU) Delete(key int) (bool, error) {
 
+	lr.evictExpiredKeys()
+
 	if node, exists := lr.dataToNodeMap[key]; !exists {
 		return false, errors.New("key not found")
 	} else {
@@ -78,4 +83,31 @@ func (lr *LRU) Delete(key int) (bool, error) {
 		lr.currentSize--
 		return true, nil
 	}
+}
+
+func (lr *LRU) SetWithTTL(key, value int, ttl int) (bool, error) {
+
+	lr.evictExpiredKeys()
+
+	expiryTime := time.Now().Add(time.Duration(ttl) * time.Second)
+
+	if _, ok := lr.dataToNodeMap[key]; ok {
+		return lr.updateValue(key, value, &expiryTime), nil
+	}
+
+	if lr.currentSize == lr.maxSize {
+		_, err := lr.Delete(lr.tail.Key)
+
+		if err != nil {
+			return false, err
+		}
+	}
+
+	node := NewNodeWithTTL(key, value, &expiryTime)
+
+	lr.dataToNodeMap[key] = node
+	lr.addNodeToFront(node)
+	lr.currentSize++
+	return true, nil
+
 }

@@ -1,6 +1,8 @@
 package lru_cache
 
-func (lr *LRU) updateValue(key, value int) bool {
+import "time"
+
+func (lr *LRU) updateValue(key, value int, ttl *time.Time) bool {
 
 	if _, exists := lr.dataToNodeMap[key]; !exists {
 		return false
@@ -8,6 +10,11 @@ func (lr *LRU) updateValue(key, value int) bool {
 
 	// step 1 : update the value in the map
 	lr.dataToNodeMap[key].Value = value
+
+	// optional step
+	if ttl != nil {
+		lr.dataToNodeMap[key].TTL = ttl
+	}
 
 	// step 2 : remove the node from where it was
 	lr.removeNodeFromDLL(lr.dataToNodeMap[key])
@@ -69,5 +76,11 @@ func (lr *LRU) addNodeToFront(node *Node) {
 	lr.head = node
 	lr.head.Prev = nil
 	return
+
+}
+
+func (lr *LRU) evictExpiredKeys() {
+
+
 
 }

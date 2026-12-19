@@ -96,9 +96,6 @@ func (lr *LRU) evictExpiredKeys() {
 // separate method to avoid dead lock over the shared key
 func (lr *LRU) deleteExpiredKeys(key int) (bool, error) {
 
-	lr.mutex.Lock()
-	defer lr.mutex.Unlock()
-
 	if node, exists := lr.dataToNodeMap[key]; !exists {
 		return false, errors.New("key not found")
 	} else {
